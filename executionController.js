@@ -52,6 +52,8 @@ var ExecutionController = (function () {
    *  @property {boolean}  [persistStats=true]           Si guarda estadísticas al finalizar
    *  @property {number}   [cleanupMaxAttempts=3]        Número máximo de reintentos de la limpieza del estado
    *  @property {number}   [cleanupOverheadMs=200]       Tiempo de extra por cada reintento de la limpieza del estado
+   *  @property {string}   [startMsg]                    Mensaje personalizado de inicio
+   *  @property {string}   [finishMsg]                   Mensaje personalizado de terminación
    */
 
   // -------------------- Valores por defecto --------------------
@@ -71,6 +73,8 @@ var ExecutionController = (function () {
     persistStats: true,
     cleanupMaxAttempts: 3,
     cleanupOverheadMs: 200,
+    startMsg: "Comienza el control de la ejecución",
+    finishMsg: "Termina el control de la ejecución",
   };
 
   // -------------------- Utilidades internas --------------------
@@ -312,6 +316,8 @@ var ExecutionController = (function () {
    */
   function start(config) {
     var cfg = resolveConfig(config);
+    console.time(cfg.startMsg)
+
     var props = getProps(cfg.propertiesScope);
     var lock = getLock(cfg.lockScope);
     var startTime = new Date();
@@ -389,7 +395,7 @@ var ExecutionController = (function () {
         successes.push(result.value);
 
       } catch (error) {
-        fails.push({ item, message: error && error.message ? error.message : String(error) });
+        fails.push({ item, message: error && error.message ? error.message : String(error), date: new Date() });
       }
     }
 
@@ -416,6 +422,7 @@ var ExecutionController = (function () {
       console.error('[EC] Error guardando estadísticas:', e);
     } finally {
       safeCleanup(ctx.props, ctx.lock, ctx.executionId, cfg);
+      console.timeEnd(cfg.finishMsg);
     }
   }
 
@@ -452,7 +459,6 @@ var ExecutionController = (function () {
 
   return api;
 })();
-
 
 // -------------------- Ejemplos de uso --------------------
 /**
