@@ -3,9 +3,8 @@
  * Incluye mocks de PropertiesService y LockService
  */
 
-function testExecutionController() {
+function _runExecutionControllerTests() {
 
-  // ----------------- MOCKS -----------------
   const mockPropsFactory = () => {
     const store = {};
     return {
@@ -24,8 +23,6 @@ function testExecutionController() {
       releaseLock() { this.locked = false; }
     };
   };
-
-  // ----------------- TESTS -----------------
 
   Utils.describe("ExecutionController._test.resolveConfig", function() {
     Utils.it("Devuelve defaults si no se pasa config", function() {
@@ -100,7 +97,7 @@ function testExecutionController() {
         config: { safetyMargin: 0.1, statsWindow: 5 }
       };
       const step = ExecutionController._test.stepStart();
-      Utilities.sleep(10); // simula trabajo
+      Utilities.sleep(10); 
       ExecutionController._test.stepEnd(ctx, step);
 
       Utils.assertTrue(ctx.processedCount === 1, "processedCount debe incrementarse");
@@ -156,9 +153,9 @@ function testExecutionController() {
     Utils.it("Devuelve true en primera ejecución sin estadísticas previas", function () {
       const baseTime = new Date();
       const ctx = {
-        startTime: new Date(baseTime.getTime() - 1000), // empezó hace 1s
-        processedCount: 0, // primera iteración
-        stats: { maxTime: 0, movingAvg: 0, lastItems: [] }, // sin datos previos
+        startTime: new Date(baseTime.getTime() - 1000), 
+        processedCount: 0, 
+        stats: { maxTime: 0, movingAvg: 0, lastItems: [] }, 
         config: {
           maxRunTimeMs: 350000,
           bufferMultiplier: 1.5,
@@ -166,7 +163,7 @@ function testExecutionController() {
           cleanupOverheadMs: 200,
           sleepMs: 2000,
           safetyMargin: 0.25,
-          absoluteMinTimeMs: 30000 // 30s como mínimo por ítem
+          absoluteMinTimeMs: 30000 
         }
       };
 
@@ -177,11 +174,11 @@ function testExecutionController() {
     Utils.it("Devuelve true si hay suficiente tiempo para procesar un ítem", function () {
       const baseTime = new Date();
       const ctx = {
-        startTime: new Date(baseTime.getTime() - 1000), // empezó hace 1s
+        startTime: new Date(baseTime.getTime() - 1000), 
         processedCount: 5,
         stats: { maxTime: 500, movingAvg: 400, lastItems: [300, 400, 500] },
         config: {
-          maxRunTimeMs: 350000,           // ~5.8 min
+          maxRunTimeMs: 350000,           
           bufferMultiplier: 1.5,
           cleanupMaxAttempts: 3,
           cleanupOverheadMs: 200,
@@ -196,8 +193,8 @@ function testExecutionController() {
 
     Utils.it("Devuelve false si queda justo el tiempo estimado más buffer", function () {
       const baseTime = new Date();
-      const estimated = 1000 * 1.5; // simula estimación * buffer
-      const elapsed = 350000 - estimated; // tiempo transcurrido justo para que remaining = required
+      const estimated = 1000 * 1.5; 
+      const elapsed = 350000 - estimated; 
 
       const ctx = {
         startTime: new Date(baseTime.getTime() - elapsed),
@@ -220,7 +217,7 @@ function testExecutionController() {
     Utils.it("Devuelve false si no hay tiempo suficiente", function () {
       const baseTime = new Date();
       const ctx = {
-        startTime: new Date(baseTime.getTime() - 349500), // casi todo el tiempo consumido
+        startTime: new Date(baseTime.getTime() - 349500), 
         processedCount: 5,
         stats: { maxTime: 5000, movingAvg: 4000, lastItems: [3000] },
         config: {
@@ -241,7 +238,7 @@ function testExecutionController() {
       const baseTime = new Date();
       const ctx = {
         startTime: new Date(baseTime.getTime() - 1000),
-        processedCount: 1, // < 2
+        processedCount: 1, 
         stats: { maxTime: 1000, movingAvg: 800, lastItems: [900] },
         config: {
           maxRunTimeMs: 350000,
@@ -268,10 +265,10 @@ function testExecutionController() {
       const ctx = {
         props,
         lock,
-        startTime: new Date(baseTime.getTime() - 1000), // empezó hace 1s
+        startTime: new Date(baseTime.getTime() - 1000), 
         executionId: "id123",
         stats: {
-          maxTime: 10,           // ms por ítem realista
+          maxTime: 10,           
           movingAvg: 12,
           lastItems: [10, 15, 12]
         },
@@ -279,29 +276,25 @@ function testExecutionController() {
         config: {
           namespace: "DEFAULT",
           bufferMultiplier: 1.5,
-          maxRunTimeMs: 350000,   // 5.8 min
+          maxRunTimeMs: 350000,   
           cleanupMaxAttempts: 1,
           cleanupOverheadMs: 200,
           sleepMs: 1,
           persistStats: true,
           statsWindow: 5,
           safetyMargin: 0.25,
-          absoluteMinTimeMs: 1    // pequeño valor para primera ejecución
+          absoluteMinTimeMs: 1    
         }
       };
 
-      // --- runTask ---
       const resTask = ExecutionController._test.runTask(ctx, ({item}) => item*2, { item: 3 });
       Utils.assertEquals(resTask.value, 6);
 
-      // --- runLoop ---
       const loopRes = ExecutionController._test.runLoop(ctx, [1,2,3], ({item}) => item+1);
       Utils.assertEquals(loopRes.successes, [2,3,4]);
       Utils.assertFalse(loopRes.stoppedEarly);
 
-      // --- finish ---
       ExecutionController._test.finish(ctx, { persistStats: true });
-      // const saved = JSON.parse(ctx.props.getProperty(ExecutionController._test.K(ctx.config.namespace, "TIME_STATS")));
       const saved = ExecutionController._test.readJson(
         ctx.props, ExecutionController._test.K(ctx.config.namespace, "TIME_STATS"));
       Utils.assertTrue(saved.maxTime >= 0);
@@ -309,6 +302,5 @@ function testExecutionController() {
     });
   });
 
-  // ----------------- FIN DE TESTS -----------------
   Utils.endTests();
 }
